@@ -3,7 +3,6 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -29,8 +28,9 @@ func NewListingHandler(db *sql.DB) *ListingHandler {
 }
 
 func (lh ListingHandler) List(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 
-	rows, err := lh.db.Query(`SELECT id, title, description, price, city, created_at FROM listings ORDER BY created_at DESC LIMIT 100`)
+	rows, err := lh.db.QueryContext(ctx, `SELECT id, title, description, price, city, created_at FROM listings ORDER BY created_at DESC LIMIT 100`)
 
 	if err != nil {
 		log.Printf("query: %v", err)
@@ -67,10 +67,10 @@ func (lh ListingHandler) List(w http.ResponseWriter, r *http.Request) {
 
 func (lh ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
+	ctx := r.Context()
 	id := r.PathValue("id")
-	fmt.Println("id", id)
 
-	_, err := lh.db.Exec(`DELETE FROM listings WHERE id = $1`, id)
+	_, err := lh.db.ExecContext(ctx, `DELETE FROM listings WHERE id = $1`, id)
 
 	if err != nil {
 		log.Printf("delete: %v", err)
