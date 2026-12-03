@@ -22,6 +22,7 @@ const (
 type errorPayload struct {
 	Message string `json:"message"`
 	Code    Code   `json:"code"`
+	Field   string `json:"field,omitempty"`
 }
 
 type errorEnvelope struct {
@@ -33,5 +34,13 @@ func Error(w http.ResponseWriter, status int, message string, code Code) {
 	w.WriteHeader(status)
 
 	_ = json.NewEncoder(w).Encode(errorEnvelope{Error: errorPayload{Message: message, Code: code}})
+
+}
+
+func ValidationError(w http.ResponseWriter, status int, message string, code Code, field string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(errorEnvelope{Error: errorPayload{Message: message, Code: code, Field: field}})
 
 }
